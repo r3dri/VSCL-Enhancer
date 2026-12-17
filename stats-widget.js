@@ -91,6 +91,7 @@
   var settings = { enabled: true, features: { statsWidget: true } };
   var active = true;
   var scheduled = false;
+  var retryTimer = 0;
   var lastSignature = '';
   var listenersBound = false;
 
@@ -192,6 +193,28 @@
     return map;
   }
 
+  function getActivePane(anchor) {
+    var node = anchor.nextElementSibling;
+    while (node) {
+      if (node.classList && node.classList.contains('tab-content')) {
+        var panes = node.children;
+        var i;
+        for (i = 0; i < panes.length; i++) {
+          if (panes[i].classList.contains('tab-pane') && panes[i].classList.contains('active')) return panes[i];
+        }
+        if (window.getComputedStyle) {
+          for (i = 0; i < panes.length; i++) {
+            if (panes[i].classList.contains('tab-pane') &&
+              window.getComputedStyle(panes[i]).display !== 'none') return panes[i];
+          }
+        }
+      }
+      node = node.nextElementSibling;
+    }
+    return document.querySelector('.tab-content > .tab-pane.show.active') ||
+      document.querySelector('.tab-content > .tab-pane.active');
+  }
+
   function detectColumns(table) {
     var ths = table.querySelectorAll('thead th');
     var cols = {};
@@ -211,8 +234,7 @@
   }
 
   function collectPlayers(anchor, avatars) {
-    var pane = document.querySelector('.tab-content > .tab-pane.show.active') ||
-      document.querySelector('.tab-content > .tab-pane.active');
+    var pane = getActivePane(anchor);
     var scope = pane || anchor.parentNode;
     var tables = scope ? scope.querySelectorAll('table.table-scoreboard') : [];
     var players = [];
@@ -459,10 +481,9 @@
       return;
     }
     var data = collectData(anchor);
-    if (!data || !data.mvp) {
-      removeBlock();
-      return;
-    }
+    // Во время переключения вкладок таблица может быть временно недоступна.
+    // Не убираем уже показанный виджет, пока не появится новая валидная порция данных.
+    if (!data || !data.mvp) return;
 
     var existing = document.getElementById(BLOCK_ID);
     if (existing && existing.parentNode === anchor.parentNode &&
@@ -470,12 +491,13 @@
       return;
     }
 
-    mountStyle();
-    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
     var holder = document.createElement('div');
     holder.innerHTML = buildMarkup(data);
     var block = holder.firstElementChild;
-    if (block) anchor.parentNode.insertBefore(block, anchor.nextSibling);
+    if (!block) return;
+    mountStyle();
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    anchor.parentNode.insertBefore(block, anchor.nextSibling);
     lastSignature = data.signature;
   }
 
@@ -494,6 +516,10 @@
     if (!target || typeof target.closest !== 'function') return;
     if (!target.closest('.nav-scoreboard a[data-side], a[data-toggle="tab"]')) return;
     schedule();
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () {
+      if (active && isTargetPage()) render();
+    }, 350);
   }
 
   function applySettings(next) {
