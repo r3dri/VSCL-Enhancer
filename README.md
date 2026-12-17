@@ -13,6 +13,7 @@
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/r3dri/VSCL-Enhancer?style=flat-square" alt="Release"></a>
   <img src="https://img.shields.io/badge/manifest-v3-28a745?style=flat-square" alt="Manifest V3">
   <img src="https://img.shields.io/badge/браузеры-Chromium-ffc107?style=flat-square" alt="Chromium">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-28a745?style=flat-square" alt="MIT"></a>
   <a href="https://github.com/r3dri/VSCL-Enhancer"><img src="https://img.shields.io/badge/github-репозиторий-181717?style=flat-square" alt="GitHub"></a>
 </p>
 
@@ -70,37 +71,6 @@
 | `popup.js` | Логика панели управления |
 | `icons/` | Иконки расширения (16, 32, 48, 128 px) |
 
-## Права доступа
-
-- Контент-скрипт и `host_permissions` только для `vscl.ru` и `www.vscl.ru` — без доступа к другим сайтам.
-- Расширение не использует сторонние серверы и не передаёт данные наружу.
-
-## Формат настроек (для разработчиков)
-
-<details>
-<summary>Структура <code>vsclEnhancerSettings</code> в localStorage</summary>
-
-```json
-{
-  "enabled": true,
-  "features": {
-    "redesign": true
-  }
-}
-```
-
-- `enabled` — главный переключатель энчансера.
-- `features.redesign` — обновлённый дизайн; сейчас единственная функция.
-- Ключи, отличные от `true`, трактуются как выключенные (`!== false` — включено).
-- Попап при открытии получает настройки из активной вкладки и рассылает изменения во все вкладки с VSCL.RU.
-
-</details>
-
-## Автор
-
-- GitHub: [@r3dri](https://github.com/r3dri)
-- Репозиторий: [r3dri/VSCL-Enhancer](https://github.com/r3dri/VSCL-Enhancer)
-
 ## Лицензия
 
-Файл лицензии в репозитории не указан — перед повторным использованием кода уточните условия у автора.
+[MIT](LICENSE)
