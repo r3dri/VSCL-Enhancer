@@ -12,8 +12,8 @@
     },
     {
       id: 'statsWidget',
-      section: 'match',
-      sectionTitle: 'Матчи',
+      section: 'stats',
+      sectionTitle: 'Статистика',
       title: 'MVP-виджет статистики',
       description: 'Сводка лучших игроков над таблицей результатов по картам.',
       icon: 'chart'
@@ -25,6 +25,14 @@
       title: 'Подсветка моих матчей',
       description: 'Матчи с вашей командой выделяются в сетке; есть режим «Мой путь».',
       icon: 'user'
+    },
+    {
+      id: 'homeMatchWidget',
+      section: 'match',
+      sectionTitle: 'Матчи',
+      title: 'Виджет матча на главной',
+      description: 'Блок над новостями с вашим текущим матчем: LIVE или предстоящий.',
+      icon: 'sparkles'
     }
   ];
 

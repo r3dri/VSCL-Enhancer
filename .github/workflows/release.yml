@@ -32,6 +32,7 @@ jobs:
             inject.js \
             stats-widget.js \
             bracket-highlight.js \
+            home-match-widget.js \
             popup.html \
             popup.css \
             popup-fonts.css \

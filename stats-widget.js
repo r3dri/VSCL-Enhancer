@@ -530,6 +530,7 @@
       removeStyle();
       return;
     }
+    if (isTargetPage()) bindOnce();
     schedule();
   }
 
@@ -578,17 +579,21 @@
   listenStorage();
 
   function start() {
+    if (!active || !isTargetPage()) return;
     bindOnce();
     schedule();
   }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
+      if (!active || !isTargetPage()) return;
       start();
       window.addEventListener('load', schedule, { once: true });
     }, { once: true });
   } else {
-    start();
-    window.addEventListener('load', schedule, { once: true });
+    if (active && isTargetPage()) {
+      start();
+      window.addEventListener('load', schedule, { once: true });
+    }
   }
 })();

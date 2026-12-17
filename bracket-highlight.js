@@ -180,7 +180,7 @@
 
   function readTeamsCache(playerId) {
     try {
-      var raw = sessionStorage.getItem(TEAMS_CACHE_PREFIX + playerId);
+      var raw = localStorage.getItem(TEAMS_CACHE_PREFIX + playerId);
       if (!raw) return null;
       var data = JSON.parse(raw);
       if (!data || !Array.isArray(data.teams) || Date.now() - data.ts > CACHE_TTL) return null;
@@ -192,7 +192,7 @@
 
   function writeTeamsCache(playerId, teams) {
     try {
-      sessionStorage.setItem(TEAMS_CACHE_PREFIX + playerId, JSON.stringify({
+      localStorage.setItem(TEAMS_CACHE_PREFIX + playerId, JSON.stringify({
         teams: teams,
         ts: Date.now()
       }));
