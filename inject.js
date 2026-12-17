@@ -1,4 +1,4 @@
-// VSCL-Enhancer 2.6.4 (manifest content script, document_start)
+// VSCL-Enhancer 2.6.5 (manifest content script, document_start)
 (function () {
   'use strict';
 
