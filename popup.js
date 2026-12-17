@@ -9,6 +9,14 @@
       title: 'Обновленный дизайн',
       description: 'Новый интерфейс VSCL.RU: шрифты, карточки, таблицы, баннеры и статистика.',
       icon: 'palette'
+    },
+    {
+      id: 'statsWidget',
+      section: 'match',
+      sectionTitle: 'Матчи',
+      title: 'MVP-виджет статистики',
+      description: 'Сводка лучших игроков над таблицей результатов по картам.',
+      icon: 'chart'
     }
   ];
 

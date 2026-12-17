@@ -30,6 +30,7 @@ jobs:
           zip -r "dist/${ZIP_NAME}" \
             manifest.json \
             inject.js \
+            stats-widget.js \
             popup.html \
             popup.css \
             popup-fonts.css \
