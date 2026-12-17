@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VSCL-Enhancer",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "VSCL-Enhancer — центр функций для VSCL.RU: обновленный дизайн, MVP-виджет статистики матчей, утилиты и быстрые действия.",
   "icons": {
     "16": "icons/icon16.png",
@@ -29,7 +29,8 @@
       ],
       "js": [
         "inject.js",
-        "stats-widget.js"
+        "stats-widget.js",
+        "bracket-highlight.js"
       ],
       "run_at": "document_start",
       "all_frames": false

@@ -31,6 +31,7 @@ jobs:
             manifest.json \
             inject.js \
             stats-widget.js \
+            bracket-highlight.js \
             popup.html \
             popup.css \
             popup-fonts.css \

@@ -17,6 +17,14 @@
       title: 'MVP-виджет статистики',
       description: 'Сводка лучших игроков над таблицей результатов по картам.',
       icon: 'chart'
+    },
+    {
+      id: 'bracketHighlight',
+      section: 'match',
+      sectionTitle: 'Матчи',
+      title: 'Подсветка моих матчей',
+      description: 'Матчи с вашей командой выделяются в сетке; есть режим «Мой путь».',
+      icon: 'user'
     }
   ];
 
