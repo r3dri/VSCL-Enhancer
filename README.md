@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/версия-2.6.4-007bff?style=flat-square" alt="Версия">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/r3dri/VSCL-Enhancer?style=flat-square" alt="Release"></a>
   <img src="https://img.shields.io/badge/manifest-v3-28a745?style=flat-square" alt="Manifest V3">
   <img src="https://img.shields.io/badge/браузеры-Chromium-ffc107?style=flat-square" alt="Chromium">
   <a href="https://github.com/r3dri/VSCL-Enhancer"><img src="https://img.shields.io/badge/github-репозиторий-181717?style=flat-square" alt="GitHub"></a>
@@ -28,7 +28,7 @@
 
 Расширение не опубликовано в магазине и устанавливается вручную в режиме разработчика:
 
-1. Скачайте репозиторий — кнопкой **Code → Download ZIP** на [GitHub](https://github.com/r3dri/VSCL-Enhancer) (или `git clone`) и распакуйте архив.
+1. Скачайте архив расширения со страницы [Releases](../../releases/latest) (файл `VSCL-Enhancer-vX.Y.Z.zip`) и распакуйте его. Альтернатива — кнопка **Code → Download ZIP** на [GitHub](https://github.com/r3dri/VSCL-Enhancer) или `git clone`.
 2. Откройте страницу расширений браузера: `chrome://extensions/`, `edge://extensions/`, `brave://extensions/`, `opera://extensions/` или `browser://extensions/` в Яндекс Браузере.
 3. Включите **Режим разработчика** (Developer mode).
 4. Нажмите **Загрузить распакованное расширение** (Load unpacked) и выберите папку с `manifest.json`.

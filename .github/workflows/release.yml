@@ -1,0 +1,50 @@
+name: Release extension
+
+on:
+  push:
+    tags:
+      - '**'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check tag against manifest version
+        run: |
+          MANIFEST_VERSION="$(jq -r .version manifest.json)"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$MANIFEST_VERSION" != "$TAG_VERSION" ]; then
+            echo "::warning title=Version mismatch::Тег ${GITHUB_REF_NAME} не совпадает с версией в manifest.json (${MANIFEST_VERSION})"
+          fi
+
+      - name: Build zip
+        run: |
+          mkdir -p dist
+          ZIP_NAME="VSCL-Enhancer-${GITHUB_REF_NAME}.zip"
+          zip -r "dist/${ZIP_NAME}" \
+            manifest.json \
+            inject.js \
+            popup.html \
+            popup.css \
+            popup-fonts.css \
+            popup.js \
+            icons
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "dist/${ZIP_NAME}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "dist/${ZIP_NAME}" \
+              --title "VSCL-Enhancer ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
