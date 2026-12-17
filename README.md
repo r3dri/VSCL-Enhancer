@@ -14,7 +14,6 @@
   <img src="https://img.shields.io/badge/manifest-v3-28a745?style=flat-square" alt="Manifest V3">
   <img src="https://img.shields.io/badge/браузеры-Chromium-ffc107?style=flat-square" alt="Chromium">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-28a745?style=flat-square" alt="MIT"></a>
-  <a href="https://github.com/r3dri/VSCL-Enhancer"><img src="https://img.shields.io/badge/github-репозиторий-181717?style=flat-square" alt="GitHub"></a>
 </p>
 
 ## Возможности
