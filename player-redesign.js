@@ -1595,6 +1595,7 @@
     '  html.vscl-ranking-page .vscl-ranking-filters { position: static; }',
     '  html.vscl-ranking-page .container.pt-3 > .row > .col-3 { margin-bottom: 16px; }',
     '}',
+    'html.vscl-match-page .match-important-info .score.px-4 { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }',
     'html.vscl-match-page .vscl-match-join-group {',
     '  display: inline-flex;',
     '  align-items: stretch;',
