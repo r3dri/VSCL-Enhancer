@@ -31,7 +31,9 @@
         "inject.js",
         "stats-widget.js",
         "bracket-highlight.js",
-        "home-match-widget.js"
+        "home-match-widget.js",
+        "player-profile.js",
+        "player-redesign.js"
       ],
       "run_at": "document_start",
       "all_frames": false
