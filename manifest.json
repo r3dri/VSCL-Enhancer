@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VSCL-Enhancer",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "VSCL-Enhancer — центр функций для VSCL.RU: обновленный дизайн, MVP-виджет статистики матчей, утилиты и быстрые действия.",
   "icons": {
     "16": "icons/icon16.png",
@@ -29,11 +29,25 @@
       ],
       "js": [
         "inject.js",
+        "player-redesign.js",
         "stats-widget.js",
         "bracket-highlight.js",
         "home-match-widget.js",
-        "player-profile.js",
-        "player-redesign.js"
+        "player-profile.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://vscl.ru/tournaments/*/stats/*",
+        "https://www.vscl.ru/tournaments/*/stats/*",
+        "http://vscl.ru/tournaments/*/stats/*",
+        "http://www.vscl.ru/tournaments/*/stats/*"
+      ],
+      "js": [
+        "chart.min.js",
+        "chart-plugin-datalabels.js"
       ],
       "run_at": "document_start",
       "all_frames": false

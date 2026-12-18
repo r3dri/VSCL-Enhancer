@@ -159,6 +159,13 @@
     return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
   }
 
+  function compactName(value) {
+    return clean(value)
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[^a-zа-я0-9]+/gi, '');
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (char) {
       return {
@@ -251,12 +258,21 @@
     }
   }
 
+  function hasTeamNames(teams) {
+    if (!Array.isArray(teams) || !teams.length) return false;
+    for (var i = 0; i < teams.length; i++) {
+      if (!teams[i] || !Array.isArray(teams[i].names) || !teams[i].names.length) return false;
+    }
+    return true;
+  }
+
   function readTeamsCache(playerId) {
     try {
       var raw = localStorage.getItem(HOME_TEAMS_CACHE_PREFIX + playerId);
       if (!raw) return null;
       var data = JSON.parse(raw);
       if (!data || !Array.isArray(data.teams) || Date.now() - data.ts > CACHE_TTL) return null;
+      if (!hasTeamNames(data.teams)) return null;
       return data.teams;
     } catch (error) {
       return null;
@@ -281,7 +297,10 @@
       var data = JSON.parse(raw);
       if (!data || !Array.isArray(data.teams) || Date.now() - data.ts > CACHE_TTL) return null;
       return data.teams.map(function (team) {
-        return { href: team.href };
+        return {
+          href: team.href,
+          names: Array.isArray(team.names) ? team.names.slice() : []
+        };
       }).filter(function (team) {
         return !!team.href;
       });
@@ -334,9 +353,35 @@
         var href = link.getAttribute('href') || '';
         if (!href || seen[href]) continue;
         seen[href] = true;
-        teams.push({ href: href });
+        var name = clean(link.textContent);
+        teams.push({ href: href, names: name ? [name] : [] });
       }
       return teams;
+    });
+  }
+
+  function fetchTeamAliases(team) {
+    return fetchText(team.href).then(function (html) {
+      var names = (team.names || []).slice();
+      if (html) {
+        var doc = parseDocument(html);
+        var nickname = doc.querySelector('.vcard-nickname');
+        var fullname = doc.querySelector('.vcard-fullname');
+        if (nickname) names.push(clean(nickname.textContent));
+        if (fullname) names.push(clean(fullname.textContent));
+      }
+      var unique = [];
+      var seen = {};
+      for (var i = 0; i < names.length; i++) {
+        var name = clean(names[i]);
+        var key = compactName(name);
+        if (!key || seen[key]) continue;
+        seen[key] = true;
+        unique.push(name);
+      }
+      return unique.length ? { href: team.href, names: unique } : null;
+    }).catch(function () {
+      return team.names && team.names.length ? { href: team.href, names: team.names.slice() } : null;
     });
   }
 
@@ -344,14 +389,16 @@
     var cached = readTeamsCache(player.id);
     if (cached) return Promise.resolve(cached);
     var bracketCached = readBracketTeamsCache(player.id);
-    if (bracketCached && bracketCached.length) {
+    if (bracketCached && bracketCached.length && hasTeamNames(bracketCached)) {
       writeTeamsCache(player.id, bracketCached);
       return Promise.resolve(bracketCached);
     }
     return collectCurrentTeams(player).then(function (teams) {
-      var result = teams.filter(function (team) {
+      return Promise.all(teams.filter(function (team) {
         return !!team.href;
-      });
+      }).map(fetchTeamAliases));
+    }).then(function (teams) {
+      var result = teams.filter(Boolean);
       writeTeamsCache(player.id, result);
       return result;
     });
@@ -383,10 +430,15 @@
     var info = doc.querySelector('.match-important-info');
     var teamEls = doc.querySelectorAll('.match-important-info .match-opponent-container');
     var teams = [];
+    var teamHrefs = [];
     for (var i = 0; i < teamEls.length && i < 2; i++) {
       var link = teamEls[i].querySelector('p.name a, .name a');
       var nameBlock = teamEls[i].querySelector('p.name, .name');
       var name = clean(link ? link.textContent : '');
+      var opponentHref = link ? (link.getAttribute('href') || '') : '';
+      if (opponentHref.indexOf('/team/') !== -1 && teamHrefs.indexOf(opponentHref) === -1) {
+        teamHrefs.push(opponentHref);
+      }
       if (!name && nameBlock) {
         var clone = nameBlock.cloneNode(true);
         var full = clone.querySelector('h6');
@@ -407,6 +459,16 @@
       : '';
     var bestOfEl = info ? info.querySelector('.best-of') : null;
     var bestOf = clean(bestOfEl ? bestOfEl.textContent : '');
+    if (live && /best\s*of\s*1|bo1/i.test(bestOf)) {
+      var mapScores = doc.querySelectorAll('.card.maps .card-text');
+      for (var m = 0; m < mapScores.length; m++) {
+        var mapScore = clean(mapScores[m].textContent);
+        if (/^\d+\s*:\s*\d+$/.test(mapScore)) {
+          score = mapScore;
+          break;
+        }
+      }
+    }
     var cardBody = info ? info.closest('.card-body') : null;
     var timeEl = cardBody ? cardBody.querySelector('.card-title') : null;
     var time = clean(timeEl ? timeEl.textContent : '');
@@ -415,9 +477,13 @@
     var subtitle = cardBody ? cardBody.querySelector('.card-subtitle') : null;
     if (subtitle) {
       var subtitleClone = subtitle.cloneNode(true);
-      var statusClone = subtitleClone.querySelector('#match-status');
-      if (statusClone) statusClone.parentNode.removeChild(statusClone);
-      date = clean(subtitleClone.textContent).replace(/\s*г\.?\s*$/i, '');
+      var unusedNodes = subtitleClone.querySelectorAll('#match-status, button, a.btn, .btn, form, .dropdown-menu, .match-join-group, .vscl-match-join-group, a[href*="/join"]');
+      for (var u = 0; u < unusedNodes.length; u++) {
+        if (unusedNodes[u].parentNode) unusedNodes[u].parentNode.removeChild(unusedNodes[u]);
+      }
+      date = clean(subtitleClone.textContent)
+        .replace(/Присоединиться/gi, '')
+        .replace(/\s*г\.?\s*$/i, '');
     }
 
     var disciplineEl = doc.querySelector('.discipline');
@@ -430,6 +496,7 @@
       state: live ? 'live' : 'pending',
       status: status,
       teams: teams,
+      teamHrefs: teamHrefs,
       score: score,
       bestOf: bestOf,
       time: time,
@@ -470,10 +537,44 @@
     });
   }
 
-  function loadCurrentMatch(player, teams) {
-    return collectTeamMatchLinks(teams).then(function (links) {
-      if (!links.length) return null;
-      return Promise.all(links.map(function (href) {
+  function collectLiveMatches(teams) {
+    var nameKeys = {};
+    var teamHrefs = {};
+    for (var i = 0; i < teams.length; i++) {
+      var team = teams[i] || {};
+      if (team.href) teamHrefs[team.href.replace(/\/$/, '')] = true;
+      var names = team.names || [];
+      for (var j = 0; j < names.length; j++) {
+        var key = compactName(names[j]);
+        if (key) nameKeys[key] = true;
+      }
+    }
+    if (!Object.keys(nameKeys).length) return Promise.resolve([]);
+    return fetchText('/matches/list/actual').then(function (html) {
+      if (!html) return [];
+      var doc = parseDocument(html);
+      var rows = doc.querySelectorAll('a.list-group-item[href*="/matches/"]');
+      var candidates = [];
+      var seen = {};
+      for (var r = 0; r < rows.length; r++) {
+        var row = rows[r];
+        if (!/\bLIVE\b/i.test(clean(row.textContent))) continue;
+        var rowNames = row.querySelectorAll('.mw-0.font-weight-bold > .text-truncate');
+        var matched = false;
+        for (var n = 0; n < rowNames.length; n++) {
+          var nameKey = compactName(rowNames[n].textContent);
+          if (nameKey && nameKeys[nameKey]) {
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) continue;
+        var href = row.getAttribute('href') || '';
+        if (!href || seen[href]) continue;
+        seen[href] = true;
+        candidates.push(href);
+      }
+      return Promise.all(candidates.map(function (href) {
         return fetchText(href).then(function (html) {
           return parseMatchPage(html, href);
         }).catch(function () {
@@ -481,15 +582,52 @@
         });
       }));
     }).then(function (matches) {
-      var live = null;
-      var pendingMatch = null;
+      var result = [];
       for (var i = 0; i < matches.length; i++) {
         var match = matches[i];
-        if (!match) continue;
-        if (match.state === 'live' && !live) live = match;
-        if (match.state === 'pending' && !pendingMatch) pendingMatch = match;
+        if (!match || match.state !== 'live') continue;
+        var hrefs = match.teamHrefs || [];
+        var verified = !hrefs.length;
+        for (var j = 0; j < hrefs.length; j++) {
+          if (teamHrefs[hrefs[j].replace(/\/$/, '')]) {
+            verified = true;
+            break;
+          }
+        }
+        if (verified) result.push(match);
       }
-      return live || pendingMatch;
+      return result;
+    }).catch(function () {
+      return [];
+    });
+  }
+
+  function loadCurrentMatch(player, teams) {
+    return Promise.all([
+      collectTeamMatchLinks(teams).catch(function () { return []; }),
+      collectLiveMatches(teams).catch(function () { return []; })
+    ]).then(function (results) {
+      var links = results[0] || [];
+      var liveMatches = results[1] || [];
+      var upcomingPromise = links.length ? Promise.all(links.map(function (href) {
+        return fetchText(href).then(function (html) {
+          return parseMatchPage(html, href);
+        }).catch(function () {
+          return null;
+        });
+      })) : Promise.resolve([]);
+      return upcomingPromise.then(function (matches) {
+        var allMatches = liveMatches.concat(matches);
+        var live = null;
+        var pendingMatch = null;
+        for (var i = 0; i < allMatches.length; i++) {
+          var match = allMatches[i];
+          if (!match) continue;
+          if (match.state === 'live' && !live) live = match;
+          if (match.state === 'pending' && !pendingMatch) pendingMatch = match;
+        }
+        return live || pendingMatch;
+      });
     });
   }
 
@@ -529,7 +667,7 @@
     var live = match.state === 'live';
     var teams = match.teams || [];
     var title = teams.length >= 2 ? teams[0] + ' — ' + teams[1] : 'Матч';
-    var subtitle = match.event || match.discipline || 'Матч вашей команды на VSCL.RU';
+    var subtitle = match.event || match.discipline || 'Текущий матч вашей команды на VSCL.RU';
     var statusText = live ? 'LIVE' : 'ПРЕДСТОИТ';
 
     var html = '<a class="vscl-hw" id="' + WIDGET_ID + '" href="' + escapeHtml(match.href) + '">';
@@ -623,15 +761,23 @@
         return null;
       }
       var cachedMatch = readMatchCache(player.id);
-      if (cachedMatch !== undefined) {
+      if (cachedMatch !== undefined && cachedMatch) {
         render(cachedMatch);
-        return null;
+      } else if (cachedMatch === null) {
+        render(null);
       }
       return loadTeams(player).then(function (teams) {
         return loadCurrentMatch(player, teams).then(function (match) {
           if (!active || !isHomePage()) return;
-          writeMatchCache(player.id, match);
-          render(match);
+          if (match && match.state === 'live') {
+            writeMatchCache(player.id, match);
+            render(match);
+            return;
+          }
+          if (cachedMatch === undefined || !cachedMatch || cachedMatch.state === 'pending') {
+            writeMatchCache(player.id, match);
+            render(match);
+          }
         });
       });
     }).catch(function () {
