@@ -13,6 +13,7 @@
   var STAGE_PAGE_CLASS = 'vscl-stage-page';
   var FILTERS_PAGE_CLASS = 'vscl-filters-page';
   var EVENTS_PAGE_CLASS = 'vscl-events-page';
+  var HOME_PAGE_CLASS = 'vscl-home-page';
   var MESSAGE_SET = 'vscl:set-settings';
 
   var css = [
@@ -2346,8 +2347,10 @@
     'html.vscl-events-page .col-4 > .list-group > .list-group-item .d-flex.flex-column { min-width: 0; }',
     'html.vscl-events-page .col-4 > .list-group > .list-group-item span.text-truncate { color: var(--vs-ink); font: 700 12px/1.35 var(--vs-body); }',
     'html.vscl-events-page .col-4 > .list-group > .list-group-item small.text-muted { color: var(--vs-muted) !important; font-size: 10px !important; }',
-    'html.vscl-events-page .col-4 > .list-group > .list-group-item .vscl-event-disc-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 34px; height: 34px; margin-right: 10px; background: var(--vs-accent-2); border-radius: 50%; vertical-align: middle; box-sizing: border-box; }',
-    'html.vscl-events-page .col-4 > .list-group > .list-group-item .vscl-event-disc-icon img { display: block; width: 20px !important; height: 20px !important; margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; filter: brightness(0) invert(1) !important; object-fit: contain; }',
+    'html.vscl-events-page .list-group-item .vscl-event-disc-icon, html.vscl-home-page .list-group-item .vscl-event-disc-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 34px; height: 34px; margin-right: 10px; background: var(--vs-accent-2); border-radius: 50%; vertical-align: middle; box-sizing: border-box; }',
+    'html.vscl-events-page .list-group-item .vscl-event-disc-icon img, html.vscl-home-page .list-group-item .vscl-event-disc-icon img { display: block; width: 20px !important; height: 20px !important; margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; filter: brightness(0) invert(1) !important; object-fit: contain; }',
+    'html.vscl-home-page .list-group-item .vscl-event-disc-icon { width: 27px; height: 27px; margin-right: 8px; }',
+    'html.vscl-home-page .list-group-item .vscl-event-disc-icon img { width: 16px !important; height: 16px !important; }',
     'html.vscl-events-page .col-4 .row > .col-12 > .list-group { background: #fff !important; border: 1px solid var(--vs-line) !important; border-radius: 14px !important; overflow: hidden; }',
     'html.vscl-events-page .col-4 .row > .col-12 > .list-group > .list-group-item { padding: 10px 12px !important; color: #4c5a70 !important; background: #fff !important; border: 0 !important; border-bottom: 1px solid #edf0f4 !important; font: 700 11.5px/1.3 var(--vs-body) !important; }',
     'html.vscl-events-page .col-4 .row > .col-12 > .list-group > .list-group-item:last-child { border-bottom: 0 !important; }'
@@ -2540,6 +2543,10 @@
 
   function isEventsPage() {
     return /^\/events(?:\/.*)?$/.test(location.pathname);
+  }
+
+  function isHomePage() {
+    return location.pathname === '/';
   }
 
   function mountStyle() {
@@ -4409,7 +4416,7 @@
 
   function enhanceEventDisciplineIcons() {
     if (eventsEnhancement) return;
-    var images = document.querySelectorAll('html.vscl-events-page .col-4 > .list-group > .list-group-item img[src*="/img/disciplines/"]');
+    var images = document.querySelectorAll('html.vscl-events-page .col-4 > .list-group > .list-group-item img[src*="/img/disciplines/"], html.vscl-home-page .col-4 > .list-group > .list-group-item img[src*="/img/disciplines/"]');
     var records = [];
     for (var i = 0; i < images.length; i++) {
       var image = images[i];
@@ -4447,6 +4454,7 @@
     var stageOn = active && isStagePage();
     var filtersOn = active && isFiltersPage();
     var eventsOn = active && isEventsPage();
+    var homeOn = active && isHomePage();
     document.documentElement.classList.toggle(PAGE_CLASS, playerOn);
     document.documentElement.classList.toggle(TEAM_PAGE_CLASS, teamOn);
     document.documentElement.classList.toggle(SETTINGS_PAGE_CLASS, settingsOn);
@@ -4456,6 +4464,7 @@
     document.documentElement.classList.toggle(STAGE_PAGE_CLASS, stageOn);
     document.documentElement.classList.toggle(FILTERS_PAGE_CLASS, filtersOn);
     document.documentElement.classList.toggle(EVENTS_PAGE_CLASS, eventsOn);
+    document.documentElement.classList.toggle(HOME_PAGE_CLASS, homeOn);
     if (active) {
       mountNavStyle();
       if (document.readyState !== 'loading') {
@@ -4466,7 +4475,7 @@
       removeNavStyle();
       restoreNavbar();
     }
-    if (playerOn || teamOn || settingsOn || rankingOn || matchOn || tournamentStatsOn || stageOn || filtersOn || eventsOn) {
+    if (playerOn || teamOn || settingsOn || rankingOn || matchOn || tournamentStatsOn || stageOn || filtersOn || eventsOn || homeOn) {
       mountStyle();
       if (filtersOn && document.readyState !== 'loading') buildFilterDropdowns();
       if (playerOn && document.readyState !== 'loading') {
@@ -4479,7 +4488,7 @@
       if (matchOn && document.readyState !== 'loading') buildMatchJoinUI();
       if (tournamentStatsOn && document.readyState !== 'loading') buildTournamentStatsUI();
       if (stageOn && document.readyState !== 'loading') enhanceStageGroups();
-      if (eventsOn && document.readyState !== 'loading') enhanceEventDisciplineIcons();
+      if ((eventsOn || homeOn) && document.readyState !== 'loading') enhanceEventDisciplineIcons();
     } else {
       removeStyle();
       removeDisciplineSelector();
@@ -4493,7 +4502,7 @@
     if (!matchOn) removeMatchJoinUI();
     if (!tournamentStatsOn) removeTournamentStatsUI();
     if (!stageOn) restoreStageGroups();
-    if (!eventsOn) restoreEventDisciplineIcons();
+    if (!eventsOn && !homeOn) restoreEventDisciplineIcons();
   }
 
   function applySettings(next) {
