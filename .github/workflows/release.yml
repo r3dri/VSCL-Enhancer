@@ -32,6 +32,8 @@ jobs:
             inject.js \
             stats-widget.js \
             bracket-highlight.js \
+            chart-plugin-datalabels.js \
+            chart.min.js \
             home-match-widget.js \
             player-profile.js \
             player-redesign.js \
