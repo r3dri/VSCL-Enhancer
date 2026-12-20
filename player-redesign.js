@@ -2500,8 +2500,12 @@
     };
   }
 
+  function isAdminPage() {
+    return /^\/admin(?:\/|$)/.test(location.pathname);
+  }
+
   function isActive() {
-    return settings.enabled && settings.features.redesign;
+    return settings.enabled && settings.features.redesign && !isAdminPage();
   }
 
   function isPlayerPage() {
