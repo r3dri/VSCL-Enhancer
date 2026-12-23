@@ -10,3 +10,9 @@ Thumbs.db
 # Локальные материалы для релизов
 docs/releases/
 vscl-enhancer-site/
+
+# Локальный кэш сборщика Dota 2-реплеев и собранный парсер
+tools/.cache/
+tools/dota-replay-parser/fvdota
+tools/dota-replay-parser/fvdota.exe
+tools/dota-replay-parser/fvdota.wasm

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Dota 2 · 2D-реплей · VSCL-Enhancer</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="popup-fonts.css">
+  <link rel="stylesheet" href="dota-replay.css">
+</head>
+<body>
+  <div class="dr-app">
+    <header class="dr-top">
+      <div class="dr-brand">
+        <span class="dr-brand-mark" aria-hidden="true"><img src="dota-assets/vscl-logo.png" alt=""></span>
+        <div>
+          <strong>Dota 2 Replay</strong>
+          <span>VSCL Enhancer</span>
+        </div>
+      </div>
+      <div class="dr-match-title">
+        <h1 id="dr-title">Dota 2</h1>
+        <p id="dr-subtitle">Загрузка матча…</p>
+      </div>
+      <nav class="dr-links" aria-label="Источники матча">
+        <a id="dr-opendota" href="https://www.opendota.com/" target="_blank" rel="noopener">OpenDota</a>
+        <a id="dr-dotabuff" href="https://www.dotabuff.com/" target="_blank" rel="noopener">Dotabuff</a>
+      </nav>
+    </header>
+
+    <main class="dr-layout">
+      <aside class="dr-side dr-side-left" aria-label="Силы света">
+        <section class="dr-card dr-roster-card dr-team-radiant">
+          <header class="dr-roster-head">
+            <div class="dr-team-caption">
+              <span class="dr-team-side">Силы света</span>
+              <strong id="dr-radiant-name">Radiant</strong>
+            </div>
+            <strong class="dr-team-score" id="dr-radiant-score">0</strong>
+          </header>
+          <div class="dr-roster" id="dr-roster-radiant"></div>
+        </section>
+        <section class="dr-card dr-legend">
+          <div class="dr-card-title">Обозначения</div>
+          <p><i class="dr-dot dr-dot-obs"></i> Наблюдательный вард</p>
+          <p><i class="dr-dot dr-dot-sen"></i> Сентри</p>
+          <p><i class="dr-dot dr-dot-kill"></i> Убийство</p>
+          <p><i class="dr-dot dr-dot-build"></i> Строение</p>
+          <p><i class="dr-dot dr-dot-fight"></i> Тимфайт</p>
+        </section>
+      </aside>
+
+      <section class="dr-stage" aria-label="2D-реплей">
+        <div class="dr-map-wrap" id="dr-map-wrap">
+          <canvas id="dr-map" width="900" height="900" aria-label="Карта Dota 2 с позициями героев"></canvas>
+          <div class="dr-map-hud dr-map-hud-left" id="dr-clock">0:00</div>
+          <div class="dr-map-hud dr-map-hud-right" id="dr-advantage">—</div>
+          <div class="dr-map-hud dr-map-hud-center" id="dr-roshan" hidden></div>
+          <div class="dr-map-tools" aria-label="Управление картой">
+            <button class="dr-map-tool" id="dr-zoom-out" type="button" title="Уменьшить карту">−</button>
+            <button class="dr-map-tool" id="dr-zoom-reset" type="button" title="Сбросить камеру">100%</button>
+            <button class="dr-map-tool" id="dr-zoom-in" type="button" title="Увеличить карту">+</button>
+            <button class="dr-map-tool" id="dr-vision" type="button" title="Приближённый обзор: герои, варды и строения. Без учёта рельефа и деревьев.">Обзор: выкл</button>
+            <button class="dr-map-tool is-active" id="dr-buildings-toggle" type="button" aria-pressed="true" title="Показать здоровье вышек, бараков, тронов и Древних">Строения</button>
+          </div>
+          <div class="dr-map-alert" id="dr-fight" hidden>Тимфайт</div>
+          <div class="dr-tooltip" id="dr-tooltip" hidden></div>
+          <div class="dr-overlay" id="dr-overlay">
+            <div class="dr-overlay-card">
+              <span class="dr-spinner" aria-hidden="true"></span>
+              <strong id="dr-overlay-title">Загрузка реплея</strong>
+              <span id="dr-overlay-text">Читаем данные матча…</span>
+              <div class="dr-progress" id="dr-progress" hidden>
+                <div class="dr-progress-track" role="progressbar" aria-label="Прогресс загрузки реплея" aria-valuemin="0" aria-valuemax="100" id="dr-progress-bar">
+                  <i id="dr-progress-fill"></i>
+                </div>
+                <div class="dr-progress-meta">
+                  <span id="dr-progress-info"></span>
+                  <span id="dr-progress-elapsed"></span>
+                </div>
+              </div>
+              <button class="dr-overlay-retry" id="dr-overlay-retry" type="button" hidden>Повторить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dr-controls" id="dr-controls">
+          <button class="dr-ctrl-btn dr-play-btn" id="dr-play" type="button" aria-label="Воспроизвести">
+            <span id="dr-play-icon" aria-hidden="true">▶</span>
+          </button>
+          <button class="dr-ctrl-btn dr-step-btn" id="dr-back" type="button" aria-label="Назад на 5 секунд">−5</button>
+          <button class="dr-ctrl-btn dr-step-btn" id="dr-forward" type="button" aria-label="Вперёд на 5 секунд">+5</button>
+          <div class="dr-timeline">
+            <div class="dr-marks" id="dr-marks" aria-hidden="true"></div>
+            <input id="dr-seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Позиция в реплее">
+          </div>
+          <span class="dr-time" id="dr-time">0:00 / 0:00</span>
+          <label class="dr-speed">
+            <span>Скорость</span>
+            <select id="dr-speed" aria-label="Скорость воспроизведения">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <aside class="dr-side dr-side-right" aria-label="Тьма и события">
+        <section class="dr-card dr-roster-card dr-team-dire">
+          <header class="dr-roster-head dr-roster-head-dire">
+            <strong class="dr-team-score" id="dr-dire-score">0</strong>
+            <div class="dr-team-caption dr-team-caption-dire">
+              <span class="dr-team-side">Тьма</span>
+              <strong id="dr-dire-name">Dire</strong>
+            </div>
+          </header>
+          <div class="dr-roster" id="dr-roster-dire"></div>
+        </section>
+        <section class="dr-card dr-feed-card">
+          <div class="dr-card-title">Лента событий</div>
+          <div class="dr-feed" id="dr-feed" aria-live="polite">
+            <p class="dr-feed-empty">События появятся по мере прокрутки.</p>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <script src="dota-replay.js"></script>
+</body>
+</html>

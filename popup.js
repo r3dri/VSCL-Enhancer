@@ -41,6 +41,14 @@
       title: 'Частые соперники в профиле',
       description: 'Вкладка с командами-соперниками рядом с тиммейтами на странице игрока.',
       icon: 'user'
+    },
+    {
+      id: 'dotaReplay',
+      section: 'dota',
+      sectionTitle: 'Dota 2',
+      title: '2D-реплей Dota 2',
+      description: 'Кнопка на матчах VSCL и Dotabuff открывает карту с реальными позициями героев, таймлайном и событиями.',
+      icon: 'sparkles'
     }
   ];
 
