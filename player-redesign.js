@@ -14,6 +14,7 @@
   var FILTERS_PAGE_CLASS = 'vscl-filters-page';
   var EVENTS_PAGE_CLASS = 'vscl-events-page';
   var HOME_PAGE_CLASS = 'vscl-home-page';
+  var TOP_PLAYERS_PAGE_CLASS = 'vscl-top-players-page';
   var MESSAGE_SET = 'vscl:set-settings';
 
   var css = [
@@ -2353,7 +2354,62 @@
     'html.vscl-home-page .list-group-item .vscl-event-disc-icon img { width: 16px !important; height: 16px !important; }',
     'html.vscl-events-page .col-4 .row > .col-12 > .list-group { background: #fff !important; border: 1px solid var(--vs-line) !important; border-radius: 14px !important; overflow: hidden; }',
     'html.vscl-events-page .col-4 .row > .col-12 > .list-group > .list-group-item { padding: 10px 12px !important; color: #4c5a70 !important; background: #fff !important; border: 0 !important; border-bottom: 1px solid #edf0f4 !important; font: 700 11.5px/1.3 var(--vs-body) !important; }',
-    'html.vscl-events-page .col-4 .row > .col-12 > .list-group > .list-group-item:last-child { border-bottom: 0 !important; }'
+    'html.vscl-events-page .col-4 .row > .col-12 > .list-group > .list-group-item:last-child { border-bottom: 0 !important; }',
+    'html.vscl-top-players-page .container.pt-3 > form.vscl-top-players-filters {',
+    '  width: 100%;',
+    '  margin: 0 0 18px;',
+    '  padding: 16px;',
+    '  background: #fff;',
+    '  border: 1px solid rgba(13, 19, 33, .08);',
+    '  border-radius: 20px;',
+    '  box-shadow: 0 1px 2px rgba(13, 19, 33, .05), 0 10px 28px rgba(13, 19, 33, .06);',
+    '}',
+    'html.vscl-top-players-page .vscl-top-players-filters > .row {',
+    '  display: grid;',
+    '  grid-template-columns: repeat(3, minmax(0, 1fr));',
+    '  gap: 12px;',
+    '  margin: 0;',
+    '}',
+    'html.vscl-top-players-page .vscl-top-players-filters .col-4 {',
+    '  width: auto;',
+    '  max-width: none;',
+    '  flex: none;',
+    '  padding: 0;',
+    '}',
+    'html.vscl-top-players-page .vscl-top-players-filters .form-group {',
+    '  display: flex;',
+    '  flex-direction: column;',
+    '  gap: 7px;',
+    '  min-width: 0;',
+    '  margin: 0;',
+    '}',
+    'html.vscl-top-players-page .vscl-top-players-filters label {',
+    '  margin: 0;',
+    '  color: #6b7385;',
+    '  font: 700 10px/1.2 var(--vs-body, "Manrope", sans-serif);',
+    '  letter-spacing: .05em;',
+    '  text-transform: uppercase;',
+    '}',
+    'html.vscl-top-players-page .vscl-top-players-filters select {',
+    '  width: 100%;',
+    '  min-height: 38px;',
+    '  padding: 7px 9px !important;',
+    '  color: #283147 !important;',
+    '  background: #fff !important;',
+    '  border: 1px solid rgba(13, 19, 33, .13) !important;',
+    '  border-radius: 10px !important;',
+    '  font: 700 11px/1.2 var(--vs-body, "Manrope", sans-serif) !important;',
+    '  cursor: pointer;',
+    '}',
+    'html.vscl-top-players-page .vscl-top-players-filters select:focus {',
+    '  outline: 0 !important;',
+    '  border-color: var(--vs-accent-2) !important;',
+    '  box-shadow: 0 0 0 3px rgba(28, 95, 168, .12) !important;',
+    '}',
+    'html.vscl-top-players-page .vscl-top-players-filters .invalid-feedback { display: none !important; }',
+    '@media (max-width: 767.98px) {',
+    '  html.vscl-top-players-page .vscl-top-players-filters > .row { grid-template-columns: 1fr; }',
+    '}'
   ].join('\n');
 
   var navCss = [
@@ -2525,6 +2581,10 @@
     return /^\/stats\/team\/ranking(?:\/.*)?$/.test(location.pathname);
   }
 
+  function isTopPlayersPage() {
+    return /^\/stats\/(?:top|ranking)(?:\/|$)/.test(location.pathname);
+  }
+
   function isMatchPage() {
     return /^\/tournaments\/\d+\/matches\/\d+(?:\/.*)?$/.test(location.pathname) ||
       /^\/matches\/\d+(?:\/.*)?$/.test(location.pathname);
@@ -2593,6 +2653,7 @@
   var globalGameListeners = false;
   var navEnhancement = null;
   var rankingEnhancement = null;
+  var topPlayersEnhancement = null;
   var matchJoinEnhancement = null;
   var filterEnhancement = null;
   var stageEnhancement = null;
@@ -3398,6 +3459,38 @@
       record.tableCard.parentNode.removeChild(record.tableCard);
     }
     rankingEnhancement = null;
+  }
+
+  function buildTopPlayersUI() {
+    if (topPlayersEnhancement) return;
+    var container = document.querySelector('.container.pt-3');
+    if (!container) return;
+    var form = container.querySelector(':scope > form');
+    if (!form) return;
+    var selects = form.querySelectorAll('#side, #format, #type');
+    if (!selects.length) return;
+    form.classList.add('vscl-ranking-filters', 'vscl-top-players-filters');
+    var fields = [];
+    for (var i = 0; i < selects.length; i++) {
+      var select = selects[i];
+      var group = select.closest('.form-group');
+      if (group) group.classList.add('vscl-ranking-field', 'vscl-ranking-period-field');
+      select.classList.add('vscl-ranking-select');
+      fields.push({ select: select, group: group });
+    }
+    topPlayersEnhancement = { form: form, fields: fields };
+  }
+
+  function removeTopPlayersUI() {
+    if (!topPlayersEnhancement) return;
+    var record = topPlayersEnhancement;
+    record.form.classList.remove('vscl-ranking-filters', 'vscl-top-players-filters');
+    for (var i = 0; i < record.fields.length; i++) {
+      var field = record.fields[i];
+      field.select.classList.remove('vscl-ranking-select');
+      if (field.group) field.group.classList.remove('vscl-ranking-field', 'vscl-ranking-period-field');
+    }
+    topPlayersEnhancement = null;
   }
 
   function closeMatchJoinMenu() {
@@ -4453,6 +4546,7 @@
     var teamOn = active && isTeamPage();
     var settingsOn = active && isSettingsPage();
     var rankingOn = active && isRankingPage();
+    var topPlayersOn = active && isTopPlayersPage();
     var matchOn = active && isMatchPage();
     var tournamentStatsOn = active && isTournamentStatsPage();
     var stageOn = active && isStagePage();
@@ -4463,6 +4557,7 @@
     document.documentElement.classList.toggle(TEAM_PAGE_CLASS, teamOn);
     document.documentElement.classList.toggle(SETTINGS_PAGE_CLASS, settingsOn);
     document.documentElement.classList.toggle(RANKING_PAGE_CLASS, rankingOn);
+    document.documentElement.classList.toggle(TOP_PLAYERS_PAGE_CLASS, topPlayersOn);
     document.documentElement.classList.toggle(MATCH_PAGE_CLASS, matchOn);
     document.documentElement.classList.toggle(TOURNAMENT_STATS_PAGE_CLASS, tournamentStatsOn);
     document.documentElement.classList.toggle(STAGE_PAGE_CLASS, stageOn);
@@ -4479,7 +4574,7 @@
       removeNavStyle();
       restoreNavbar();
     }
-    if (playerOn || teamOn || settingsOn || rankingOn || matchOn || tournamentStatsOn || stageOn || filtersOn || eventsOn || homeOn) {
+    if (playerOn || teamOn || settingsOn || rankingOn || topPlayersOn || matchOn || tournamentStatsOn || stageOn || filtersOn || eventsOn || homeOn) {
       mountStyle();
       if (filtersOn && document.readyState !== 'loading') buildFilterDropdowns();
       if (playerOn && document.readyState !== 'loading') {
@@ -4489,6 +4584,7 @@
         document.documentElement.classList.add('vscl-prediction-enhanced');
       }
       if (rankingOn && document.readyState !== 'loading') buildRankingUI();
+      if (topPlayersOn && document.readyState !== 'loading') buildTopPlayersUI();
       if (matchOn && document.readyState !== 'loading') buildMatchJoinUI();
       if (tournamentStatsOn && document.readyState !== 'loading') buildTournamentStatsUI();
       if (stageOn && document.readyState !== 'loading') enhanceStageGroups();
@@ -4499,10 +4595,12 @@
       removePredictionCard();
       restoreDisciplineHeaders();
       removeRankingUI();
+      removeTopPlayersUI();
       removeMatchJoinUI();
       removeTournamentStatsUI();
     }
     if (!rankingOn) removeRankingUI();
+    if (!topPlayersOn) removeTopPlayersUI();
     if (!matchOn) removeMatchJoinUI();
     if (!tournamentStatsOn) removeTournamentStatsUI();
     if (!stageOn) restoreStageGroups();

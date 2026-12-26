@@ -16,3 +16,6 @@ tools/.cache/
 tools/dota-replay-parser/fvdota
 tools/dota-replay-parser/fvdota.exe
 tools/dota-replay-parser/fvdota.wasm
+
+# Локальные снимки версий
+versions/

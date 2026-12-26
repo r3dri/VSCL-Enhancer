@@ -59,7 +59,7 @@
   function makeDefaults() {
     const features = {};
     for (const feature of FEATURES) features[feature.id] = true;
-    return { enabled: true, features };
+    return { enabled: true, theme: 'classic', features };
   }
 
   function normalizeSettings(raw) {
@@ -71,6 +71,7 @@
     }
     return {
       enabled: source.enabled !== false,
+    theme: source.theme && source.theme !== 'classic' ? 'vertical' : 'classic',
       features
     };
   }
@@ -88,6 +89,7 @@
   const masterInput = document.getElementById('master-enabled');
   const masterLabel = document.getElementById('master-label');
   const featureList = document.getElementById('feature-list');
+  const themeSwitch = document.getElementById('theme-switch');
   const offNote = document.getElementById('off-note');
   const content = document.getElementById('content');
   const toast = document.getElementById('toast');
@@ -138,6 +140,15 @@
     masterInput.checked = settings.enabled;
     masterLabel.textContent = settings.enabled ? 'Включено' : 'Отключено';
     offNote.hidden = settings.enabled;
+    if (themeSwitch) {
+      const themeDisabled = off || settings.features.redesign === false;
+      for (const option of themeSwitch.querySelectorAll('[data-theme]')) {
+        const selected = option.dataset.theme === settings.theme;
+        option.classList.toggle('is-active', selected);
+        option.setAttribute('aria-pressed', String(selected));
+        option.disabled = themeDisabled;
+      }
+    }
 
     for (const input of featureList.querySelectorAll('[data-feature]')) {
       const id = input.dataset.feature;
@@ -310,6 +321,17 @@
       render();
       saveSettings();
     });
+
+    if (themeSwitch) {
+      themeSwitch.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-theme]');
+        if (!option || option.disabled) return;
+        settingsTouched = true;
+        settings.theme = option.dataset.theme === 'vertical' ? 'vertical' : 'classic';
+        render();
+        saveSettings();
+      });
+    }
 
     const tabs = Array.from(document.querySelectorAll('.tab'));
     for (const tab of tabs) {

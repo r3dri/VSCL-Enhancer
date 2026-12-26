@@ -764,3 +764,81 @@ body.is-off .brand-logo {
     animation-duration: .01ms !important;
   }
 }
+
+/* Theme switcher: original VSCL redesign vs. light VERTICAL layout variant */
+.theme-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025);
+}
+
+.theme-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.theme-card-title {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.theme-card-desc {
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, .05);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.theme-option {
+  min-width: 54px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.theme-option:hover {
+  color: #dbe5f8;
+}
+
+.theme-option.is-active {
+  color: #fff;
+  background: linear-gradient(135deg, #4f8cff 0%, #3568ee 100%);
+  box-shadow: 0 4px 10px rgba(50, 104, 238, .26);
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-option:disabled {
+  opacity: .45;
+  cursor: default;
+}

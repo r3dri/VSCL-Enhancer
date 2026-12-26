@@ -41,6 +41,10 @@ jobs:
             popup.css \
             popup-fonts.css \
             popup.js \
+            vertical-theme.css \
+            vertical-theme.js \
+            vertical-shell.css \
+            vertical-shell.js \
             background.js \
             dota-replay.html \
             dota-replay.css \
