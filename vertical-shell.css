@@ -263,7 +263,7 @@ a.fc-inbox-card:hover { border-color: rgba(0, 123, 255, .32); background: #f4f8f
 }
 .fc-user-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fc-user-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 80px; }
-.fc-user-copy strong { overflow: hidden; color: #283147; font-size: 11px; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.fc-user-copy strong { overflow: hidden; color: #283147; font-size: 11px; font-weight: 700; line-height: 1.2; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; }
 .fc-user-copy span { overflow: hidden; color: #6b7385; font-size: 8.5px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
 .fc-user-actions { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 .fc-user-btn {
@@ -283,7 +283,7 @@ a.fc-inbox-card:hover { border-color: rgba(0, 123, 255, .32); background: #f4f8f
   text-decoration: none !important;
 }
 .fc-user-btn:hover { color: #0f3460 !important; border-color: rgba(0, 123, 255, .28); background: #f4f8fc; }
-.fc-user-btn-primary { color: #ffffff !important; border-color: #155a96; background: #155a96; }
+.fc-user-btn-primary { color: #ffffff !important; border-color: var(--vs-accent-2); background: var(--vs-accent-2); }
 .fc-user-btn-primary:hover { color: #ffffff !important; border-color: #104878; background: #104878; }
 
 /* Tournaments: editorial header, promo, overview tabs and featured cards */
@@ -333,9 +333,9 @@ a.fc-inbox-card:hover { border-color: rgba(0, 123, 255, .32); background: #f4f8f
   min-height: 37px;
   padding: 8px 15px;
   color: #ffffff !important;
-  border: 1px solid #155a96;
+  border: 1px solid var(--vs-accent-2);
   border-radius: 6px;
-  background: #155a96;
+  background: var(--vs-accent-2);
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: .04em;
@@ -526,7 +526,7 @@ html[data-vscl-theme="vertical"]:not(#vscl-vertical-off).vscl-vertical-shell .fc
   transition: color .15s ease, border-color .15s ease, background .15s ease;
 }
 .fc-top-tab:hover { color: #007bff !important; border-color: rgba(0, 123, 255, .3); }
-.fc-top-tab.is-active { color: #ffffff !important; border-color: #155a96; background: #155a96; }
+.fc-top-tab.is-active { color: #ffffff !important; border-color: var(--vs-accent-2); background: var(--vs-accent-2); }
 
 html[data-vscl-theme="vertical"]:not(.vscl-vertical-ready) body { visibility: hidden !important; }
 html[data-vscl-theme="vertical"]:not(#vscl-vertical-off).vscl-vertical-shell .fc-game-slot .vscl-game-icon-wrap,
@@ -539,7 +539,7 @@ html.vscl-vertical-shell .vscl-event-disc-icon { border-radius: 50% !important; 
 html.vscl-vertical-shell .vscl-game-icon,
 html.vscl-vertical-shell .vscl-event-disc-icon img { border-radius: 50% !important; }
 
-.fc-user-balance { flex: 0 0 auto; margin-left: auto; color: #155a96; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.fc-user-balance { flex: 0 0 auto; margin-left: auto; color: var(--vs-accent-2); font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 .fc-user-balance small { color: #6b7385; font-size: 7.5px; font-weight: 800; }
 .fc-admin-return {
   display: flex;
@@ -548,8 +548,8 @@ html.vscl-vertical-shell .vscl-event-disc-icon img { border-radius: 50% !importa
   flex: 0 0 auto;
   margin-bottom: 8px;
   padding: 9px 10px;
-  color: #155a96 !important;
-  border: 1px solid rgba(21, 90, 150, .2);
+  color: var(--vs-accent-2) !important;
+  border: 1px solid color-mix(in srgb, var(--vs-accent-2) 20%, transparent);
   border-radius: 8px;
   background: #f4f8fc;
   font-size: 9px;
@@ -560,7 +560,7 @@ html.vscl-vertical-shell .vscl-event-disc-icon img { border-radius: 50% !importa
   text-transform: uppercase;
 }
 .fc-admin-return:hover { color: #0f3460 !important; border-color: rgba(0, 123, 255, .35); background: #eaf3fb; }
-.fc-admin-return .fc-nav-icon { width: 16px; height: 16px; color: #155a96; }
+.fc-admin-return .fc-nav-icon { width: 16px; height: 16px; color: var(--vs-accent-2); }
 .fc-admin-slot { flex: 0 0 auto; margin-bottom: 8px; }
 .fc-admin-slot .btn.btn-dark.mr-3 {
   display: flex !important;

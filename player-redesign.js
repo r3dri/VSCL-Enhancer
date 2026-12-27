@@ -1537,7 +1537,7 @@
     '}',
     'html.vscl-ranking-page .vscl-ranking-period-option:hover { color: var(--vs-accent-2); background: #f4f7fb; }',
     'html.vscl-ranking-page .vscl-ranking-period-option.is-active { color: var(--vs-accent-2); background: rgba(28, 95, 168, .07); }',
-    'html.vscl-ranking-page .vscl-ranking-period-check { flex: 0 0 auto; color: #155a96; font-size: 11px; font-weight: 800; }',
+    'html.vscl-ranking-page .vscl-ranking-period-check { flex: 0 0 auto; color: var(--vs-accent-2); font-size: 11px; font-weight: 800; }',
     'html.vscl-ranking-page .vscl-ranking-period-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }',
     'html.vscl-ranking-page .vscl-ranking-period-field > span { color: var(--vs-muted); font: 700 10px/1.2 var(--vs-body); letter-spacing: .03em; text-transform: uppercase; }',
     'html.vscl-ranking-page .vscl-ranking-select {',
@@ -2409,7 +2409,80 @@
     'html.vscl-top-players-page .vscl-top-players-filters .invalid-feedback { display: none !important; }',
     '@media (max-width: 767.98px) {',
     '  html.vscl-top-players-page .vscl-top-players-filters > .row { grid-template-columns: 1fr; }',
-    '}'
+    '}',
+    "/* Match chat: brought into the updated card and form language. */",
+    ".vscl-match-chat {",
+    "  overflow: hidden !important;",
+    "  color: var(--vs-ink);",
+    "  background: #ffffff !important;",
+    "  border: 1px solid var(--vs-line) !important;",
+    "  border-radius: 16px !important;",
+    "  box-shadow: 0 2px 4px rgba(13, 19, 33, .04), 0 12px 26px rgba(15, 52, 96, .06) !important;",
+    "  font-family: var(--vs-body);",
+    "}",
+    ".vscl-match-chat-title {",
+    "  margin: 0 !important;",
+    "  padding: 15px 16px !important;",
+    "  color: var(--vs-ink) !important;",
+    "  background: transparent !important;",
+    "  border-bottom: 1px solid var(--vs-line) !important;",
+    "  font: 800 16px/1.25 var(--vs-display) !important;",
+    "  letter-spacing: -.01em;",
+    "}",
+    ".vscl-match-chat,",
+    ".vscl-match-chat > .card-header,",
+    ".vscl-match-chat .vscl-match-chat-title { border-top-left-radius: 16px !important; border-top-right-radius: 16px !important; }",
+    ".vscl-match-chat > .card-header { overflow: hidden !important; background: transparent !important; }",
+    ".vscl-match-chat .card-body { padding: 14px 16px 16px !important; }",
+    ".vscl-match-chat .vscl-chat-bubble {",
+    "  color: var(--vs-ink) !important;",
+    "  background: #eef5fb !important;",
+    "  background-image: none !important;",
+    "  border: 1px solid rgba(0, 123, 255, .14) !important;",
+    "  border-radius: 12px 12px 12px 4px !important;",
+    "  box-shadow: none !important;",
+    "  font-size: 12px !important;",
+    "  line-height: 1.5 !important;",
+    "  padding: 10px 12px !important;",
+    "}",
+    ".vscl-match-chat .vscl-chat-bubble * { color: inherit !important; }",
+    ".vscl-match-chat .vscl-chat-bubble::before,",
+    ".vscl-match-chat .vscl-chat-bubble::after { content: none !important; display: none !important; background: transparent !important; border-color: transparent !important; }",
+    ".vscl-match-chat .vscl-chat-bubble .vscl-chat-bubble { padding: 0 !important; color: inherit !important; background: transparent !important; border-color: transparent !important; border-radius: 0 !important; box-shadow: none !important; }",
+    ".vscl-match-chat .vscl-chat-meta { color: var(--vs-muted) !important; font-size: 9px !important; line-height: 1.3 !important; }",
+    ".vscl-match-chat textarea,",
+    ".vscl-match-chat input[type=\"text\"],",
+    ".vscl-match-chat [contenteditable=\"true\"] {",
+    "  box-sizing: border-box;",
+    "  width: 100%;",
+    "  min-height: 76px;",
+    "  padding: 10px 12px !important;",
+    "  color: var(--vs-ink) !important;",
+    "  background: #f8fafc !important;",
+    "  border: 1px solid var(--vs-line-strong) !important;",
+    "  border-radius: 10px !important;",
+    "  box-shadow: none !important;",
+    "  font: 500 12px/1.45 var(--vs-body) !important;",
+    "  outline: 0 !important;",
+    "  resize: vertical;",
+    "}",
+    ".vscl-match-chat textarea:focus,",
+    ".vscl-match-chat input[type=\"text\"]:focus,",
+    ".vscl-match-chat [contenteditable=\"true\"]:focus {",
+    "  background: #ffffff !important;",
+    "  border-color: var(--vs-accent-2) !important;",
+    "  box-shadow: 0 0 0 3px rgba(0, 123, 255, .1) !important;",
+    "}",
+    ".vscl-match-chat .vscl-chat-send {",
+    "  color: #ffffff !important;",
+    "  background: var(--vs-accent-2) !important;",
+    "  border: 1px solid var(--vs-accent-2) !important;",
+    "  border-radius: 8px !important;",
+    "  box-shadow: 0 3px 8px rgba(0, 123, 255, .18) !important;",
+    "  font-weight: 700 !important;",
+    "}",
+    ".vscl-match-chat .vscl-chat-send:hover { filter: brightness(.94); }",
+    ".vscl-match-chat small { color: var(--vs-muted) !important; }"
   ].join('\n');
 
   var navCss = [
@@ -2536,7 +2609,7 @@
     '.game-context.vscl-game-context-enhanced .dropdown-item .vscl-game-icon-wrap { width: 26px; height: 26px; }',
     '.game-context.vscl-game-context-enhanced .dropdown-item .vscl-game-icon { width: 17px; height: 17px; }',
     '.game-context.vscl-game-context-enhanced .vscl-nav-game-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
-    '.game-context.vscl-game-context-enhanced .vscl-nav-game-check { flex: 0 0 auto; margin-left: auto; color: #155a96; font-size: 12px; font-weight: 800; }'
+    '.game-context.vscl-game-context-enhanced .vscl-nav-game-check { flex: 0 0 auto; margin-left: auto; color: var(--vs-accent-2); font-size: 12px; font-weight: 800; }'
   ].join('\n');
 
   var settings = { enabled: true, features: { redesign: true } };
@@ -4540,6 +4613,88 @@
     eventsEnhancement = null;
   }
 
+  var matchChatObserver = null;
+  var matchChatTimer = null;
+  function isChatBubbleClass(el) {
+    var cls = String(el && el.className || el && el.getAttribute && el.getAttribute('class') || '').toLowerCase();
+    if (!cls) return false;
+    if (/messages?[-_]?(list|wrap|wrapper|container|box|body)|chat[-_]?messages|messages?[-_]?container/.test(cls)) return false;
+    if (/(?:meta|date|time|author|avatar|header|footer|status|input|send|button)/.test(cls)) return false;
+    return /(?:chat|message|msg|bubble)/.test(cls);
+  }
+  function enhanceMatchChat() {
+    if (!active || !document.body) return;
+    var scan = document.querySelectorAll('h1,h2,h3,h4,h5,h6,.card-header,.card-title,strong,span,div,p');
+    var heading = null;
+    for (var i = 0; i < scan.length; i++) {
+      var node = scan[i];
+      if (cleanText(node.textContent) !== 'Чат матча' || node.querySelector('textarea,input,button')) continue;
+      if (!heading || heading.contains(node)) heading = node;
+    }
+    if (!heading) return;
+    var chat = heading.closest('.card, .panel, .modal-content');
+    if (!chat) chat = heading.closest('[id*="chat"], [class*="chat"]');
+    if (!chat) {
+      chat = heading.parentElement;
+      while (chat && chat !== document.body && !chat.querySelector('textarea,input[type="text"],[contenteditable="true"]')) chat = chat.parentElement;
+    }
+    if (!chat || chat === document.body) return;
+    chat.classList.add('vscl-match-chat');
+    if (heading.classList) heading.classList.add('vscl-match-chat-title');
+    var inputs = chat.querySelectorAll('textarea,input[type="text"],[contenteditable="true"]');
+    for (var ii = 0; ii < inputs.length; ii++) inputs[ii].classList.add('vscl-chat-input');
+    var buttons = chat.querySelectorAll('button,input[type="submit"],a.btn');
+    for (var bi = 0; bi < buttons.length; bi++) {
+      var buttonText = cleanText((buttons[bi].textContent || '') + ' ' + (buttons[bi].value || ''));
+      if (/отправ|send/i.test(buttonText) || buttons[bi].getAttribute('type') === 'submit') buttons[bi].classList.add('vscl-chat-send');
+    }
+    var bubbles = chat.querySelectorAll('div,p,li,span');
+    for (var bii = 0; bii < bubbles.length; bii++) {
+      var bubble = bubbles[bii];
+      if (!isChatBubbleClass(bubble)) continue;
+      if (!cleanText(bubble.textContent) || bubble.querySelector('textarea,input,button')) continue;
+      var nested = false;
+      var kids = bubble.querySelectorAll('*');
+      for (var ki = 0; ki < kids.length; ki++) {
+        if (kids[ki] !== bubble && isChatBubbleClass(kids[ki]) && cleanText(kids[ki].textContent)) { nested = true; break; }
+      }
+      if (!nested) bubble.classList.add('vscl-chat-bubble');
+    }
+    var colored = chat.querySelectorAll('*');
+    for (var ci = 0; ci < colored.length; ci++) {
+      var item = colored[ci];
+      if (item.closest('.vscl-match-chat-title') || item.querySelector('textarea,input,button')) continue;
+      if (!cleanText(item.textContent) || cleanText(item.textContent).length > 1200) continue;
+      var bg = '';
+      try {
+        var itemStyle = getComputedStyle(item);
+        bg = (itemStyle.backgroundColor || '') + ' ' + (itemStyle.backgroundImage || '');
+      } catch (error) {}
+      var gm = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(bg);
+      if (gm && Number(gm[2]) > Number(gm[1]) + 25 && Number(gm[2]) > Number(gm[3]) + 8) item.classList.add('vscl-chat-bubble');
+    }
+    var metas = chat.querySelectorAll('small,[class*="date"],[class*="time"],[class*="meta"]');
+    for (var mi = 0; mi < metas.length; mi++) {
+      if (metas[mi].closest('.vscl-chat-bubble, button, textarea')) continue;
+      metas[mi].classList.add('vscl-chat-meta');
+    }
+    if (!chat.hasAttribute('data-vscl-chat-rescan')) {
+      chat.setAttribute('data-vscl-chat-rescan', '1');
+      setTimeout(enhanceMatchChat, 700);
+      setTimeout(enhanceMatchChat, 1800);
+    }
+  }
+  function scheduleMatchChatEnhancement() {
+    if (matchChatTimer) clearTimeout(matchChatTimer);
+    matchChatTimer = setTimeout(enhanceMatchChat, 120);
+  }
+  function observeMatchChat() {
+    enhanceMatchChat();
+    if (matchChatObserver || !window.MutationObserver || !document.body) return;
+    matchChatObserver = new MutationObserver(scheduleMatchChatEnhancement);
+    matchChatObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
   function apply() {
     active = isActive();
     var playerOn = active && isPlayerPage();
@@ -4569,6 +4724,7 @@
       if (document.readyState !== 'loading') {
         stabilizeAdminReturnSlot();
         enhanceNavbar();
+        observeMatchChat();
       }
     } else {
       removeNavStyle();

@@ -80,6 +80,29 @@
   function normalizeNickname(value) {
     return String(value || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-z0-9а-я]+/g, '');
   }
+  function profileNicknameFromDoc(doc) {
+    if (!doc) return '';
+    var nicknameSpans = doc.querySelectorAll('span.d-block');
+    for (var ni = 0; ni < nicknameSpans.length; ni++) {
+      var spanStyle = nicknameSpans[ni].getAttribute('style') || '';
+      var spanText = clean(nicknameSpans[ni].textContent);
+      if (/font-size\s*:\s*24px/i.test(spanStyle) && spanText && spanText.length <= 80) return spanText;
+    }
+    var selectors = [
+      '.container.pt-3 .row.h-100 > .col-3 h1 span.d-block:not(.font-weight-light)',
+      '.container.pt-3 .row.h-100 > .col-3 h1 span.d-block',
+      '.container.pt-3 > .row > .col-3 h1 span.d-block:not(.font-weight-light)',
+      'h1.py-2 > span.d-block:not(.font-weight-light)',
+      '.profile-name'
+    ];
+    for (var i = 0; i < selectors.length; i++) {
+      var el = doc.querySelector(selectors[i]);
+      if (!el) continue;
+      var text = clean(el.textContent);
+      if (text && text.length <= 80) return text;
+    }
+    return '';
+  }
   function userInfo() {
     var login = findHeaderLink('Войти');
     var register = findHeaderLink('Регистрация');
@@ -131,18 +154,22 @@
         if (profileMatches(pagePlayerLinks[ppi])) { profileLink = pagePlayerLinks[ppi]; break; }
       }
     }
-    if (!profileLink && !name && playerLinks.length) profileLink = playerLinks[0];
+    if (!profileLink && playerLinks.length) profileLink = playerLinks[0];
     if (!profileLink) {
       for (var pj = 0; pj < links.length; pj++) {
         if (/\/user\/(settings|profile)/.test(links[pj].getAttribute('href') || '')) { profileLink = links[pj]; break; }
       }
     }
+    var nameFromSlugFallback = false;
     if (!name && profileLink) {
       var profileText = clean(profileLink.textContent).replace(/^Привет[,:\s]*/i, '');
       if (profileText && profileText.length <= 40 && !/^(профиль|настройки|личный кабинет|профиль игрока)$/i.test(profileText) && !/^\d{1,2}:\d{2}$/.test(profileText)) name = profileText;
       if (!name) {
         var slugMatch = /\/player\/\d+\/([^/?#]+)/.exec(profileLink.getAttribute('href') || '');
-        if (slugMatch) { try { name = decodeURIComponent(slugMatch[1]); } catch (error) { name = slugMatch[1]; } }
+        if (slugMatch) {
+          try { name = decodeURIComponent(slugMatch[1]); } catch (error) { name = slugMatch[1]; }
+          nameFromSlugFallback = true;
+        }
       }
     }
     if (!name && header) {
@@ -192,6 +219,8 @@
       var cachedProfileHref = getCachedProfileHref(name);
       if (cachedProfileHref) profileHref = cachedProfileHref;
     }
+    var cachedProfileName = getCachedProfileName(profileHref);
+    if (cachedProfileName) name = cachedProfileName;
     return {
       guest: false,
       name: name || 'Профиль',
@@ -299,12 +328,19 @@
   function getCachedAvatar(name) { return avatarRecord(name).url || ''; }
   function getCachedProfileHref(name) { return avatarRecord(name).href || ''; }
   function setCachedProfileHref(name, href) { saveAvatarRecord(name, href, ''); }
+  function getCachedProfileName(profileHref) {
+    try { return profileHref ? localStorage.getItem('vsclEnhancerProfileNick:' + profileHref) || '' : ''; } catch (error) { return ''; }
+  }
+  function setCachedProfileName(profileHref, name) {
+    try { if (profileHref && name) localStorage.setItem('vsclEnhancerProfileNick:' + profileHref, name); } catch (error) {}
+  }
   function refreshUserWidget() {
     if (!state.built || !state.sidebar) return;
     var user = userInfo();
     if (user.guest) return;
     var nameEl = state.sidebar.querySelector('.fc-user-copy strong');
-    if (nameEl && user.name && user.name !== 'Профиль') nameEl.textContent = user.name;
+    var displayName = state.resolvedUserName || user.name;
+    if (nameEl && displayName && displayName !== 'Профиль') nameEl.textContent = displayName;
     var cachedAvatar = getCachedAvatar(user.name);
     setUserAvatar(cachedAvatar || user.avatar);
     var balanceEl = state.sidebar.querySelector('.fc-user-balance');
@@ -325,10 +361,17 @@
       .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.text(); })
       .then(function (html) {
         var doc = new DOMParser().parseFromString(html, 'text/html');
+        var profileName = profileNicknameFromDoc(doc);
+        if (profileName) {
+          state.resolvedUserName = profileName;
+          setCachedProfileName(profileUrl, profileName);
+          var nameEl = state.sidebar && state.sidebar.querySelector('.fc-user-copy strong');
+          if (nameEl) nameEl.textContent = profileName;
+        }
         var img = doc.querySelector('img.w-100.border[src*="/avatars/"], img[src*="/avatars/"]');
         var src = img ? (img.getAttribute('src') || '') : '';
         if (!src || /disciplines|nav_logo|logo\.(?:png|svg)/i.test(src)) return;
-        saveAvatarRecord(user.name, profileUrl, src);
+        saveAvatarRecord(profileName || user.name, profileUrl, src);
         setUserAvatar(src);
       })
       .catch(function () {});

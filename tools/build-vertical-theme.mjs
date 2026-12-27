@@ -97,11 +97,11 @@ function prefixRules(css) {
     while (i < css.length && /\s/.test(css[i])) i++;
     if (i >= css.length) break;
     if (css[i] === '@') {
-      const open = findBrace(css, i);
+      const open = css.indexOf('{', i);
       const semi = css.indexOf(';', i);
       if (semi >= 0 && (open < 0 || semi < open)) { out += css.slice(i, semi + 1) + '\n'; i = semi + 1; continue; }
       const prelude = css.slice(i, open).trim();
-      const end = findBrace(css, open);
+      const end = findBrace(css, i);
       const inner = css.slice(open + 1, end);
       if (/^@font-face\b/i.test(prelude) || /^@charset\b/i.test(prelude)) { i = end + 1; continue; }
       if (/^@(media|supports|container|layer|scope|document)\b/i.test(prelude)) out += `${prelude} {\n${prefixRules(inner)}\n}\n`;
@@ -160,11 +160,12 @@ ${PREFIX}:root {
 ${PREFIX}:not(.vscl-vertical-ready) body { visibility: hidden !important; }
 ${PREFIX} .card.maps .card-title,
 ${PREFIX} .card.maps .card-text { color: rgba(255, 255, 255, .8) !important; }
+${PREFIX} .card-text { color: rgba(255, 255, 255, 0.8) !important; }
 ${PREFIX} .btn.btn-info,
 ${PREFIX} .btn.btn-info.dropdown-toggle {
   color: #ffffff !important;
-  background: #155a96 !important;
-  border-color: #155a96 !important;
+  background: var(--vs-accent-2) !important;
+  border-color: var(--vs-accent-2) !important;
   border-radius: 6px !important;
   font-weight: 700 !important;
   white-space: nowrap;
